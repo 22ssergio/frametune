@@ -40,6 +40,20 @@
     .col h3 { margin: 0 0 0.4rem; font-size: 0.95rem; color: var(--accent); }
     .diff { color: #fde047; font-weight: 600; }
     .why { margin-top: 0.65rem; font-size: 0.9rem; color: var(--muted); }
+  
+    .live-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.85rem; margin-top: 0.75rem; }
+    .panel-box { background: #0b1220; border: 1px solid var(--line); border-radius: 10px; padding: 0.9rem; }
+    .panel-box h3 { margin: 0 0 0.65rem; font-size: 1rem; color: var(--accent); }
+    .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.65rem; }
+    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.85rem; }
+    .kpi { background: #111b2e; border: 1px solid var(--line); border-radius: 8px; padding: 0.65rem 0.75rem; }
+    .kpi .k-lbl { font-size: 0.78rem; color: var(--muted); display: block; }
+    .kpi .k-val { font-size: 1.05rem; font-weight: 700; }
+    .diff-row { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.35rem 0; border-bottom: 1px dashed rgba(148,163,184,0.2); font-size: 0.9rem; }
+    .diff-row:last-child { border-bottom: 0; }
+    .badge-chg { color: #fde047; font-weight: 700; }
+    .badge-same { color: var(--muted); }
+
   </style>
 </head>
 <body>
@@ -123,6 +137,126 @@
       </div>
     </form>
     <div id="sim-out" class="box" data-i18n="sim_empty"></div>
+  </section>
+
+  
+  <section class="card">
+    <h2 data-i18n="s4_title"></h2>
+    <p class="help" data-i18n="s4_help"></p>
+
+    <div class="live-grid">
+      <div class="panel-box">
+        <h3 data-i18n="cur_title"></h3>
+        <div class="field-grid" id="cur-opts">
+          <label><span data-i18n="lbl_fps"></span>
+            <select id="cur-fps">
+              <option value="30">30 FPS</option>
+              <option value="60" selected>60 FPS</option>
+              <option value="120">120 FPS</option>
+            </select>
+          </label>
+          <label><span data-i18n="lbl_scale"></span>
+            <select id="cur-scale">
+              <option value="0.75">0.75</option>
+              <option value="0.85">0.85</option>
+              <option value="1.0" selected>1.00</option>
+              <option value="1.25">1.25</option>
+            </select>
+          </label>
+          <label><span data-i18n="lbl_shadows"></span>
+            <select id="cur-shadows">
+              <option value="low" data-i18n="opt_low_shadows"></option>
+              <option value="medium" data-i18n="opt_med"></option>
+              <option value="high" selected data-i18n="opt_high_shadows"></option>
+            </select>
+          </label>
+          <label><span data-i18n="lbl_textures"></span>
+            <select id="cur-textures">
+              <option value="low" data-i18n="opt_low_tex"></option>
+              <option value="medium" data-i18n="opt_med"></option>
+              <option value="high" selected data-i18n="opt_high_tex"></option>
+            </select>
+          </label>
+          <label><span data-i18n="lbl_aa"></span>
+            <select id="cur-aa">
+              <option value="off" data-i18n="opt_off"></option>
+              <option value="fxaa">FXAA</option>
+              <option value="taa" selected>TAA</option>
+            </select>
+          </label>
+          <label><span data-i18n="lbl_rt"></span>
+            <select id="cur-rt">
+              <option value="off" data-i18n="opt_off"></option>
+              <option value="low" data-i18n="opt_med"></option>
+              <option value="high" selected data-i18n="opt_high_tex"></option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <h3 data-i18n="nxt_title"></h3>
+        <div class="field-grid" id="nxt-opts">
+          <label><span data-i18n="lbl_fps"></span>
+            <select id="nxt-fps">
+              <option value="30">30 FPS</option>
+              <option value="60" selected>60 FPS</option>
+              <option value="120">120 FPS</option>
+            </select>
+          </label>
+          <label><span data-i18n="lbl_scale"></span>
+            <select id="nxt-scale">
+              <option value="0.75">0.75</option>
+              <option value="0.85" selected>0.85</option>
+              <option value="1.0">1.00</option>
+              <option value="1.25">1.25</option>
+            </select>
+          </label>
+          <label><span data-i18n="lbl_shadows"></span>
+            <select id="nxt-shadows">
+              <option value="low" selected data-i18n="opt_low_shadows"></option>
+              <option value="medium" data-i18n="opt_med"></option>
+              <option value="high" data-i18n="opt_high_shadows"></option>
+            </select>
+          </label>
+          <label><span data-i18n="lbl_textures"></span>
+            <select id="nxt-textures">
+              <option value="low" selected data-i18n="opt_low_tex"></option>
+              <option value="medium" data-i18n="opt_med"></option>
+              <option value="high" data-i18n="opt_high_tex"></option>
+            </select>
+          </label>
+          <label><span data-i18n="lbl_aa"></span>
+            <select id="nxt-aa">
+              <option value="off" data-i18n="opt_off"></option>
+              <option value="fxaa" selected>FXAA</option>
+              <option value="taa">TAA</option>
+            </select>
+          </label>
+          <label><span data-i18n="lbl_rt"></span>
+            <select id="nxt-rt">
+              <option value="off" selected data-i18n="opt_off"></option>
+              <option value="low" data-i18n="opt_med"></option>
+              <option value="high" data-i18n="opt_high_tex"></option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi"><span class="k-lbl" data-i18n="kpi_vram"></span><span class="k-val" id="kpi-vram">—</span></div>
+      <div class="kpi"><span class="k-lbl" data-i18n="kpi_fps"></span><span class="k-val" id="kpi-fps">—</span></div>
+      <div class="kpi"><span class="k-lbl" data-i18n="kpi_risk"></span><span class="k-val" id="kpi-risk">—</span></div>
+    </div>
+
+    <div id="live-diff" class="box"></div>
+
+    <div class="actions" style="margin-top:0.85rem;">
+      <button id="btn-live-dry" type="button" data-i18n="btn_live_dry"></button>
+      <button id="btn-copy-diff" type="button" class="secondary" data-i18n="btn_copy_diff"></button>
+    </div>
+    <div id="live-dry-out" class="box" style="display:none;"></div>
   </section>
 
   <details>
@@ -552,6 +686,149 @@
     });
 
     applyLanguage(currentLang);
+
+    const OPT_COST = {
+      scale: { "0.75": 700, "0.85": 950, "1.0": 1300, "1.25": 1950 },
+      shadows: { low: 200, medium: 450, high: 900 },
+      textures: { low: 350, medium: 750, high: 1400 },
+      aa: { off: 0, fxaa: 120, taa: 300 },
+      rt: { off: 0, low: 650, high: 1500 },
+    };
+
+    const LIVE_LABELS = {
+      es: {
+        s4_title: "4. Simulador visual «Antes vs. después» en vivo",
+        s4_help: "Elige cómo tienes ahora cada opción y cómo la quieres dejar. Verás al instante qué cambia y si encaja con tu memoria.",
+        cur_title: "Cómo lo tienes ahora", nxt_title: "Cómo lo quieres dejar",
+        lbl_aa: "Suavizado (AA)", lbl_rt: "Reflejos / Ray Tracing", opt_off: "Apagado",
+        kpi_vram: "Memoria estimada (cambio)", kpi_fps: "Fluidez estimada", kpi_risk: "Riesgo para tu PC",
+        btn_live_dry: "Guardar resguardo de este cambio", btn_copy_diff: "Copiar resumen",
+        copied: "Resumen copiado.", no_changes: "Ambas columnas están iguales; cambia alguna opción para ver el efecto.",
+        risk_low: "Bajo", risk_med: "Medio", risk_high: "Alto",
+        opt_fps: "FPS objetivo", opt_scale: "Escala", opt_shadows: "Sombras", opt_textures: "Texturas", opt_aa: "Suavizado", opt_rt: "Reflejos",
+        same: "Sin cambio", saved_ok: "Resguardo guardado"
+      },
+      en: {
+        s4_title: "4. Live «Before vs. After» visual simulator",
+        s4_help: "Pick how each setting is now and how you want it. Changes, memory impact, and risk update immediately.",
+        cur_title: "Current setup", nxt_title: "Target setup",
+        lbl_aa: "Anti-aliasing", lbl_rt: "Reflections / Ray Tracing", opt_off: "Off",
+        kpi_vram: "Estimated VRAM delta", kpi_fps: "Estimated smoothness", kpi_risk: "PC risk",
+        btn_live_dry: "Save backup for this change", btn_copy_diff: "Copy summary",
+        copied: "Summary copied.", no_changes: "Both sides match; change an option to preview impact.",
+        risk_low: "Low", risk_med: "Medium", risk_high: "High",
+        opt_fps: "Target FPS", opt_scale: "Scale", opt_shadows: "Shadows", opt_textures: "Textures", opt_aa: "AA", opt_rt: "Ray Tracing",
+        same: "Unchanged", saved_ok: "Backup saved"
+      }
+    };
+
+    function lv(key) {
+      return (LIVE_LABELS[currentLang] && LIVE_LABELS[currentLang][key]) || LIVE_LABELS.es[key] || key;
+    }
+
+    function readLivePair() {
+      const pick = (prefix) => ({
+        fps: Number(document.getElementById(prefix + "-fps").value),
+        scale: document.getElementById(prefix + "-scale").value,
+        shadows: document.getElementById(prefix + "-shadows").value,
+        textures: document.getElementById(prefix + "-textures").value,
+        aa: document.getElementById(prefix + "-aa").value,
+        rt: document.getElementById(prefix + "-rt").value,
+      });
+      return { cur: pick("cur"), nxt: pick("nxt") };
+    }
+
+    function estVram(cfg) {
+      return OPT_COST.scale[cfg.scale] + OPT_COST.shadows[cfg.shadows] + OPT_COST.textures[cfg.textures] + OPT_COST.aa[cfg.aa] + OPT_COST.rt[cfg.rt];
+    }
+
+    function renderLiveSimulator() {
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        if (LIVE_LABELS[currentLang]?.[el.dataset.i18n] || LIVE_LABELS.es[el.dataset.i18n]) {
+          el.textContent = lv(el.dataset.i18n);
+        }
+      });
+
+      const { cur, nxt } = readLivePair();
+      const vramCur = estVram(cur);
+      const vramNxt = estVram(nxt);
+      const deltaMb = vramNxt - vramCur;
+      const hwVram = lastHardware?.gpus?.[0]?.vram_mb || 2048;
+
+      const sign = deltaMb > 0 ? "+" : "";
+      document.getElementById("kpi-vram").textContent = `${sign}${deltaMb} MB (${vramNxt} MB)`;
+
+      const fpsDelta = (nxt.fps - cur.fps) + Math.round((Number(cur.scale) - Number(nxt.scale)) * 40) + (OPT_COST.rt[cur.rt] - OPT_COST.rt[nxt.rt]) / 45;
+      const fpsSign = fpsDelta >= 0 ? "+" : "";
+      document.getElementById("kpi-fps").textContent = `${fpsSign}${Math.round(fpsDelta)} FPS aprox.`;
+
+      const riskKey = vramNxt > hwVram * 1.15 ? "risk_high" : vramNxt > hwVram * 0.85 ? "risk_med" : "risk_low";
+      document.getElementById("kpi-risk").textContent = lv(riskKey);
+
+      const rows = [
+        ["opt_fps", cur.fps + " FPS", nxt.fps + " FPS"],
+        ["opt_scale", cur.scale, nxt.scale],
+        ["opt_shadows", qLabel(cur.shadows), qLabel(nxt.shadows)],
+        ["opt_textures", qLabel(cur.textures), qLabel(nxt.textures)],
+        ["opt_aa", cur.aa.toUpperCase(), nxt.aa.toUpperCase()],
+        ["opt_rt", cur.rt === "off" ? lv("opt_off") : qLabel(cur.rt), nxt.rt === "off" ? lv("opt_off") : qLabel(nxt.rt)],
+      ];
+
+      const changedCount = rows.filter(([, a, b]) => String(a) !== String(b)).length;
+      const box = document.getElementById("live-diff");
+      if (!changedCount) {
+        box.innerHTML = `<span class="help">${lv("no_changes")}</span>`;
+        return;
+      }
+
+      box.innerHTML = rows.map(([k, a, b]) => {
+        const chg = String(a) !== String(b);
+        return `<div class="diff-row"><strong>${lv(k)}</strong><span class="${chg ? "badge-chg" : "badge-same"}">${chg ? `${a} → ${b}` : lv("same")}</span></div>`;
+      }).join("");
+    }
+
+    document.querySelectorAll("#cur-opts select, #nxt-opts select").forEach((el) => {
+      el.addEventListener("change", renderLiveSimulator);
+    });
+
+    document.getElementById("btn-live-dry").addEventListener("click", async () => {
+      const { nxt } = readLivePair();
+      const btn = document.getElementById("btn-live-dry");
+      const box = document.getElementById("live-dry-out");
+      box.style.display = "block";
+      const payload = {
+        profile_name: "visual-antes-despues",
+        target_fps: nxt.fps,
+        resolution_scale: Number(nxt.scale),
+        shadows_quality: nxt.shadows === "low" ? "low" : (nxt.shadows === "high" ? "high" : "medium"),
+        texture_quality: nxt.textures === "low" ? "low" : (nxt.textures === "high" ? "high" : "medium"),
+      };
+      const data = await fetchWithFeedback("/dry-run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }, btn, box);
+      if (!data) return;
+      raw(data);
+      box.innerHTML = `<span class="tag">${lv("saved_ok")}</span> <code>${data.snapshot_id}</code>`;
+    });
+
+    document.getElementById("btn-copy-diff").addEventListener("click", async () => {
+      const { cur, nxt } = readLivePair();
+      const text = `frametune antes/después: FPS ${cur.fps}->${nxt.fps}, escala ${cur.scale}->${nxt.scale}, sombras ${cur.shadows}->${nxt.shadows}, texturas ${cur.textures}->${nxt.textures}, AA ${cur.aa}->${nxt.aa}, RT ${cur.rt}->${nxt.rt}`;
+      try { await navigator.clipboard.writeText(text); } catch (_) {}
+      const box = document.getElementById("live-dry-out");
+      box.style.display = "block";
+      box.innerHTML = `<span class="help">${lv("copied")}</span>`;
+    });
+
+    const prevApplyLanguage = applyLanguage;
+    applyLanguage = function(lang) {
+      prevApplyLanguage(lang);
+      renderLiveSimulator();
+    };
+    renderLiveSimulator();
+
   </script>
 </body>
 </html>
