@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>frametune</title>
   <style>
-    :root { --bg: #0f172a; --card: #1e293b; --line: #334155; --txt: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; }
-    body { font-family: system-ui, sans-serif; max-width: 840px; margin: 2rem auto; padding: 0 1rem; background: var(--bg); color: var(--txt); line-height: 1.5; }
+    :root { --bg: #0f172a; --card: #1e293b; --line: #334155; --txt: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e; --warn: #eab308; --err: #f87171; }
+    body { font-family: system-ui, sans-serif; max-width: 880px; margin: 2rem auto; padding: 0 1rem; background: var(--bg); color: var(--txt); line-height: 1.5; }
     header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem; }
     .controls { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
     h1 { margin: 0; font-size: 1.75rem; }
@@ -14,20 +14,32 @@
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1.2rem; margin-bottom: 1rem; }
     .card h2 { margin: 0 0 0.25rem; font-size: 1.15rem; }
     .help { color: var(--muted); margin: 0 0 0.9rem; font-size: 0.95rem; }
-    button { background: var(--accent); color: #0f172a; border: 0; border-radius: 8px; padding: 0.6rem 1rem; font-weight: 700; cursor: pointer; }
+    button { background: var(--accent); color: #0f172a; border: 0; border-radius: 8px; padding: 0.58rem 0.95rem; font-weight: 700; cursor: pointer; }
     button.secondary { background: #334155; color: var(--txt); }
-    button:hover { filter: brightness(1.08); }
+    button.chip { background: #0b1220; color: var(--muted); border: 1px solid var(--line); padding: 0.35rem 0.7rem; font-size: 0.85rem; font-weight: 600; }
+    button.chip.active { background: rgba(56,189,248,0.18); color: var(--accent); border-color: var(--accent); }
+    button:disabled { opacity: 0.65; cursor: wait; }
+    button:hover:not(:disabled) { filter: brightness(1.08); }
     .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem; margin-bottom: 0.9rem; }
-    .actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    .actions, .chips { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
     label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.9rem; }
     input, select { background: var(--bg); color: var(--txt); border: 1px solid var(--line); border-radius: 8px; padding: 0.5rem; }
+    .filter-bar { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin-top: 0.75rem; }
+    .filter-bar input { flex: 1 1 210px; }
     .box { margin-top: 0.9rem; background: #0b1220; border: 1px solid var(--line); border-radius: 8px; padding: 0.85rem; }
+    .box.error { border-color: rgba(248,113,113,0.6); color: #fecaca; }
     .tag { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; background: rgba(34,197,94,0.18); color: #86efac; }
+    .tag.blocked { background: rgba(248,113,113,0.2); color: #fca5a5; }
     .warn { color: #fde047; }
     ul { margin: 0.4rem 0 0; padding-inline-start: 1.2rem; }
     a { color: var(--accent); font-size: 0.9rem; }
     details { margin-top: 1.5rem; color: var(--muted); }
     pre { white-space: pre-wrap; font-size: 0.82rem; }
+    .compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
+    .col { background: #111b2e; border: 1px solid var(--line); border-radius: 8px; padding: 0.75rem; }
+    .col h3 { margin: 0 0 0.4rem; font-size: 0.95rem; color: var(--accent); }
+    .diff { color: #fde047; font-weight: 600; }
+    .why { margin-top: 0.65rem; font-size: 0.9rem; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -62,13 +74,30 @@
   <section class="card">
     <h2 data-i18n="s2_title"></h2>
     <p class="help" data-i18n="s2_help"></p>
-    <button id="btn-tips" type="button" data-i18n="btn_tips"></button>
+    <div class="actions">
+      <button id="btn-tips" type="button" data-i18n="btn_tips"></button>
+    </div>
+    <div class="filter-bar">
+      <input id="tip-search" type="search" data-i18n-placeholder="search_ph" />
+      <div class="chips" id="tip-chips">
+        <button type="button" class="chip active" data-topic="all" data-i18n="chip_all"></button>
+        <button type="button" class="chip" data-topic="fluidez" data-i18n="chip_fps"></button>
+        <button type="button" class="chip" data-topic="memoria" data-i18n="chip_vram"></button>
+        <button type="button" class="chip" data-topic="entorno" data-i18n="chip_env"></button>
+      </div>
+    </div>
     <div id="tips-out" class="box" data-i18n="tips_empty"></div>
   </section>
 
   <section class="card">
     <h2 data-i18n="s3_title"></h2>
     <p class="help" data-i18n="s3_help"></p>
+    <div class="actions" style="margin-bottom:0.85rem;">
+      <button id="btn-preset" type="button" class="secondary" data-i18n="btn_preset"></button>
+      <button id="preset-smooth" type="button" class="chip" data-i18n="mode_smooth"></button>
+      <button id="preset-balanced" type="button" class="chip" data-i18n="mode_balanced"></button>
+      <button id="preset-sharp" type="button" class="chip" data-i18n="mode_sharp"></button>
+    </div>
     <form id="sim-form">
       <div class="row">
         <label><span data-i18n="lbl_profile"></span><input name="profile_name" value="fluido-1080p" required /></label>
@@ -90,8 +119,7 @@
         </label>
       </div>
       <div class="actions">
-        <button id="btn-preset" type="button" class="secondary" data-i18n="btn_preset"></button>
-        <button type="submit" data-i18n="btn_sim"></button>
+        <button id="btn-sim" type="submit" data-i18n="btn_sim"></button>
       </div>
     </form>
     <div id="sim-out" class="box" data-i18n="sim_empty"></div>
@@ -111,16 +139,27 @@
         btn_pc: "Analizar mi PC", pc_empty: "Aún no se ha analizado.",
         s2_title: "2. Consejos rápidos", s2_help: "Muestra recomendaciones sencillas para ganar fluidez sin perder demasiado detalle.",
         btn_tips: "Mostrar consejos", tips_empty: "Pulsa el botón para ver recomendaciones.",
+        search_ph: "Filtrar consejos (ej. sombras, memoria...)",
+        chip_all: "Todos", chip_fps: "Fluidez", chip_vram: "Memoria", chip_env: "Entorno",
         s3_title: "3. Simular un perfil (sin aplicar)", s3_help: "Comprueba si un ajuste es seguro, qué avisos da y qué copia de seguridad se guarda.",
+        btn_preset: "Perfil recomendado para mi PC",
+        mode_smooth: "Jugar sin tirones", mode_balanced: "Equilibrado", mode_sharp: "Máxima nitidez",
         lbl_profile: "Nombre del perfil", lbl_fps: "Imágenes por segundo (FPS)", lbl_scale: "Nitidez interna (escala)",
         lbl_shadows: "Sombras", lbl_textures: "Texturas",
         opt_low_shadows: "Baja (más fluidez)", opt_med: "Media", opt_high_shadows: "Alta (más detalle)",
         opt_low_tex: "Baja (ahorra memoria)", opt_high_tex: "Alta",
-        btn_preset: "Perfil recomendado para mi PC", btn_sim: "Probar perfil", sim_empty: "Sin pruebas todavía.",
+        btn_sim: "Probar perfil", sim_empty: "Sin pruebas todavía.",
         raw_summary: "Ver último JSON crudo (solo si depuras)",
-        allowed: "PERMITIDO", blocked: "BLOQUEADO", snapshot: "Resguardo", final_tex: "Texturas finales", no_warns: "Sin avisos.",
+        loading: "Analizando…",
+        net_err: "No se pudo conectar con frametune. Comprueba que el servidor esté encendido o inténtalo de nuevo.",
+        slow_warn: "Está tardando más de lo normal; el equipo puede estar ocupado.",
+        allowed: "PERMITIDO", blocked: "BLOQUEADO", snapshot: "Resguardo", no_warns: "Sin avisos.",
+        before_title: "Antes (lo que pedías)", after_title: "Después (lo que te deja)",
+        why_adjusted: "Por qué cambió: el simulador ajustó uno o más valores para proteger tu memoria o estabilidad.",
+        why_kept: "Por qué se mantuvo: tu propuesta encaja dentro de los límites seguros actuales.",
         os: "Sistema", mode: "Modo", wsl_mode: "WSL2 (simulado, no toca Windows)", native_mode: "Nativo",
-        gpu_none: "No detectada", threads: "hilos", no_tips: "No hay consejos extra para este equipo.",
+        gpu_none: "No detectada", threads: "hilos", no_tips: "No hay consejos que coincidan con ese filtro.",
+        q_low: "Baja", q_medium: "Media", q_high: "Alta",
         rule_map: {
           "vram-2gb-textures": "Con 2 GB de memoria de vídeo o menos, pon las texturas en baja y evita sombras altas para reducir tirones.",
           "wsl2-simulation": "En WSL2 los ajustes de gráfica se simulan; para el resultado final, compruébalo en Windows.",
@@ -134,16 +173,27 @@
         btn_pc: "Analyze my PC", pc_empty: "Not analyzed yet.",
         s2_title: "2. Quick tips", s2_help: "Shows plain-language recommendations to gain smoothness without losing too much detail.",
         btn_tips: "Show tips", tips_empty: "Click the button to view recommendations.",
+        search_ph: "Filter tips (e.g. shadows, memory...)",
+        chip_all: "All", chip_fps: "Smoothness", chip_vram: "Memory", chip_env: "Environment",
         s3_title: "3. Simulate a profile (dry run)", s3_help: "Check if a profile is safe, see warnings, and save a backup snapshot.",
+        btn_preset: "Recommended profile for my PC",
+        mode_smooth: "Smooth play", mode_balanced: "Balanced", mode_sharp: "Max sharpness",
         lbl_profile: "Profile name", lbl_fps: "Target frames per second (FPS)", lbl_scale: "Internal sharpness scale",
         lbl_shadows: "Shadows", lbl_textures: "Textures",
         opt_low_shadows: "Low (smoother)", opt_med: "Medium", opt_high_shadows: "High (more detail)",
         opt_low_tex: "Low (saves VRAM)", opt_high_tex: "High",
-        btn_preset: "Recommended profile for my PC", btn_sim: "Test profile", sim_empty: "No tests yet.",
+        btn_sim: "Test profile", sim_empty: "No tests yet.",
         raw_summary: "Show last raw JSON (debugging only)",
-        allowed: "ALLOWED", blocked: "BLOCKED", snapshot: "Backup", final_tex: "Final textures", no_warns: "No warnings.",
+        loading: "Analyzing…",
+        net_err: "Could not reach frametune. Make sure the server is running or try again.",
+        slow_warn: "Taking longer than usual; the system may be busy.",
+        allowed: "ALLOWED", blocked: "BLOCKED", snapshot: "Backup", no_warns: "No warnings.",
+        before_title: "Before (requested)", after_title: "After (effective)",
+        why_adjusted: "Why it changed: the simulator adjusted values to protect memory or stability.",
+        why_kept: "Why it stayed: your request fits within current safety limits.",
         os: "System", mode: "Mode", wsl_mode: "WSL2 (simulated, does not touch Windows)", native_mode: "Native",
-        gpu_none: "Not detected", threads: "threads", no_tips: "No extra tips for this PC.",
+        gpu_none: "Not detected", threads: "threads", no_tips: "No tips match this filter.",
+        q_low: "Low", q_medium: "Medium", q_high: "High",
         rule_map: {
           "vram-2gb-textures": "With 2 GB of video memory or less, set textures to low and avoid high shadows to cut stutters.",
           "wsl2-simulation": "In WSL2 graphics settings are simulated; verify final behavior on Windows.",
@@ -157,16 +207,27 @@
         btn_pc: "Analyser mon PC", pc_empty: "Pas encore analysé.",
         s2_title: "2. Conseils rapides", s2_help: "Affiche des conseils simples pour gagner en fluidité sans trop perdre en qualité.",
         btn_tips: "Afficher les conseils", tips_empty: "Cliquez pour voir les recommandations.",
+        search_ph: "Filtrer (ex. ombres, mémoire...)",
+        chip_all: "Tous", chip_fps: "Fluidité", chip_vram: "Mémoire", chip_env: "Environnement",
         s3_title: "3. Simuler un profil (sans appliquer)", s3_help: "Vérifiez si un profil est sûr, les avertissements et la sauvegarde créée.",
+        btn_preset: "Profil recommandé pour mon PC",
+        mode_smooth: "Sans saccades", mode_balanced: "Équilibré", mode_sharp: "Netteté max",
         lbl_profile: "Nom du profil", lbl_fps: "Images par seconde (FPS)", lbl_scale: "Échelle de netteté interne",
         lbl_shadows: "Ombres", lbl_textures: "Textures",
         opt_low_shadows: "Faible (plus fluide)", opt_med: "Moyenne", opt_high_shadows: "Élevée (plus de détails)",
         opt_low_tex: "Faible (économise la mémoire)", opt_high_tex: "Élevée",
-        btn_preset: "Profil recommandé pour mon PC", btn_sim: "Tester le profil", sim_empty: "Aucun test pour l’instant.",
+        btn_sim: "Tester le profil", sim_empty: "Aucun test pour l’instant.",
         raw_summary: "Afficher le dernier JSON brut (débogage)",
-        allowed: "AUTORISÉ", blocked: "BLOQUÉ", snapshot: "Sauvegarde", final_tex: "Textures finales", no_warns: "Aucun avertissement.",
+        loading: "Analyse…",
+        net_err: "Connexion impossible à frametune. Vérifiez que le serveur est démarré.",
+        slow_warn: "Cela prend plus de temps que prévu ; le système est peut-être occupé.",
+        allowed: "AUTORISÉ", blocked: "BLOQUÉ", snapshot: "Sauvegarde", no_warns: "Aucun avertissement.",
+        before_title: "Avant (demandé)", after_title: "Après (retenu)",
+        why_adjusted: "Pourquoi ça a changé : le simulateur a ajusté des valeurs pour protéger la mémoire ou la stabilité.",
+        why_kept: "Pourquoi c’est gardé : votre demande respecte les limites actuelles.",
         os: "Système", mode: "Mode", wsl_mode: "WSL2 (simulé, ne touche pas Windows)", native_mode: "Natif",
-        gpu_none: "Non détecté", threads: "threads", no_tips: "Aucun conseil supplémentaire pour ce PC.",
+        gpu_none: "Non détecté", threads: "threads", no_tips: "Aucun conseil ne correspond au filtre.",
+        q_low: "Faible", q_medium: "Moyenne", q_high: "Élevée",
         rule_map: {
           "vram-2gb-textures": "Avec 2 Go de mémoire vidéo ou moins, mettez les textures sur faible et évitez les ombres élevées.",
           "wsl2-simulation": "Sous WSL2 les réglages graphiques sont simulés ; validez le résultat final sous Windows.",
@@ -180,16 +241,27 @@
         btn_pc: "PC analysieren", pc_empty: "Noch nicht analysiert.",
         s2_title: "2. Schnelltipps", s2_help: "Zeigt einfache Empfehlungen für mehr Flüssigkeit ohne zu großen Detailverlust.",
         btn_tips: "Tipps anzeigen", tips_empty: "Klicke für Empfehlungen.",
+        search_ph: "Tipps filtern (z. B. Schatten, Speicher...)",
+        chip_all: "Alle", chip_fps: "Flüssigkeit", chip_vram: "Speicher", chip_env: "Umgebung",
         s3_title: "3. Profil simulieren (ohne Anwenden)", s3_help: "Prüft Sicherheit, Warnungen und den gespeicherten Sicherungspunkt.",
+        btn_preset: "Empfohlenes Profil für meinen PC",
+        mode_smooth: "Ruckelfrei", mode_balanced: "Ausgewogen", mode_sharp: "Max. Schärfe",
         lbl_profile: "Profilname", lbl_fps: "Bilder pro Sekunde (FPS)", lbl_scale: "Interne Schärfeskalierung",
         lbl_shadows: "Schatten", lbl_textures: "Texturen",
         opt_low_shadows: "Niedrig (flüssiger)", opt_med: "Mittel", opt_high_shadows: "Hoch (mehr Details)",
         opt_low_tex: "Niedrig (spart Speicher)", opt_high_tex: "Hoch",
-        btn_preset: "Empfohlenes Profil für meinen PC", btn_sim: "Profil testen", sim_empty: "Noch keine Tests.",
+        btn_sim: "Profil testen", sim_empty: "Noch keine Tests.",
         raw_summary: "Letztes Roh-JSON anzeigen (nur Debugging)",
-        allowed: "ERLAUBT", blocked: "BLOCKIERT", snapshot: "Sicherung", final_tex: "Finale Texturen", no_warns: "Keine Warnungen.",
+        loading: "Analysiere…",
+        net_err: "Verbindung zu frametune fehlgeschlagen. Prüfe, ob der Server läuft.",
+        slow_warn: "Dauert länger als üblich; das System ist eventuell ausgelastet.",
+        allowed: "ERLAUBT", blocked: "BLOCKIERT", snapshot: "Sicherung", no_warns: "Keine Warnungen.",
+        before_title: "Vorher (gewünscht)", after_title: "Nachher (wirksam)",
+        why_adjusted: "Warum angepasst: Der Simulator hat Werte zum Schutz von Speicher oder Stabilität geändert.",
+        why_kept: "Warum unverändert: Dein Vorschlag liegt innerhalb der Sicherheitsgrenzen.",
         os: "System", mode: "Modus", wsl_mode: "WSL2 (simuliert, ändert Windows nicht)", native_mode: "Nativ",
-        gpu_none: "Nicht erkannt", threads: "Threads", no_tips: "Keine zusätzlichen Tipps für diesen PC.",
+        gpu_none: "Nicht erkannt", threads: "Threads", no_tips: "Keine Tipps für diesen Filter.",
+        q_low: "Niedrig", q_medium: "Mittel", q_high: "Hoch",
         rule_map: {
           "vram-2gb-textures": "Bei 2 GB Videospeicher oder weniger Texturen niedrig setzen und hohe Schatten vermeiden.",
           "wsl2-simulation": "Unter WSL2 werden Grafikeinstellungen simuliert; prüfe das Ergebnis unter Windows.",
@@ -203,16 +275,27 @@
         btn_pc: "تحليل الجهاز", pc_empty: "لم يتم التحليل بعد.",
         s2_title: "2. نصائح سريعة", s2_help: "يعرض توصيات بسيطة لزيادة السلاسة دون فقدان كبير للتفاصيل.",
         btn_tips: "عرض النصائح", tips_empty: "اضغط لعرض التوصيات.",
+        search_ph: "تصفية النصائح (مثل الظلال، الذاكرة...)",
+        chip_all: "الكل", chip_fps: "السلاسة", chip_vram: "الذاكرة", chip_env: "البيئة",
         s3_title: "3. محاكاة ملف تعريف (دون تطبيق)", s3_help: "تحقق من الأمان والتحذيرات وحفظ نسخة احتياطية.",
+        btn_preset: "الملف الموصى به لجهازي",
+        mode_smooth: "لعب بلا تقطيع", mode_balanced: "متوازن", mode_sharp: "أقصى حدة",
         lbl_profile: "اسم الملف", lbl_fps: "إطارات في الثانية (FPS)", lbl_scale: "مقياس الحدة الداخلي",
         lbl_shadows: "الظلال", lbl_textures: "الخامات",
         opt_low_shadows: "منخفضة (أسلس)", opt_med: "متوسطة", opt_high_shadows: "عالية (تفاصيل أكثر)",
         opt_low_tex: "منخفضة (توفير الذاكرة)", opt_high_tex: "عالية",
-        btn_preset: "الملف الموصى به لجهازي", btn_sim: "اختبار الملف", sim_empty: "لا توجد اختبارات بعد.",
+        btn_sim: "اختبار الملف", sim_empty: "لا توجد اختبارات بعد.",
         raw_summary: "عرض آخر JSON خام (للتصحيح فقط)",
-        allowed: "مسموح", blocked: "محظور", snapshot: "نسخة حفظ", final_tex: "الخامات النهائية", no_warns: "لا توجد تحذيرات.",
+        loading: "جارٍ التحليل…",
+        net_err: "تعذر الاتصال بـ frametune. تأكد من تشغيل الخادم ثم أعد المحاولة.",
+        slow_warn: "يستغرق وقتًا أطول من المعتاد؛ قد يكون الجهاز مشغولًا.",
+        allowed: "مسموح", blocked: "محظور", snapshot: "نسخة حفظ", no_warns: "لا توجد تحذيرات.",
+        before_title: "قبل (المطلوب)", after_title: "بعد (الفعلي)",
+        why_adjusted: "سبب التعديل: غيّر المحاكي بعض القيم لحماية الذاكرة أو الاستقرار.",
+        why_kept: "سبب الإبقاء: اقتراحك ضمن الحدود الآمنة الحالية.",
         os: "النظام", mode: "الوضع", wsl_mode: "WSL2 (محاكاة، لا يمس ويندوز)", native_mode: "أصلي",
-        gpu_none: "غير مكتشفة", threads: "خيوط", no_tips: "لا توجد نصائح إضافية لهذا الجهاز.",
+        gpu_none: "غير مكتشفة", threads: "خيوط", no_tips: "لا توجد نصائح مطابقة لهذا الفلتر.",
+        q_low: "منخفضة", q_medium: "متوسطة", q_high: "عالية",
         rule_map: {
           "vram-2gb-textures": "مع 2 جيجابايت من ذاكرة الفيديو أو أقل، اجعل الخامات منخفضة وتجنب الظلال العالية.",
           "wsl2-simulation": "في WSL2 تتم محاكاة إعدادات الرسوميات؛ تحقق من النتيجة النهائية على ويندوز.",
@@ -226,16 +309,27 @@
         btn_pc: "PCを解析", pc_empty: "まだ解析されていません。",
         s2_title: "2. クイックアドバイス", s2_help: "画質を落としすぎずに滑らかさを上げるための分かりやすい助言です。",
         btn_tips: "アドバイスを表示", tips_empty: "ボタンを押して助言を表示します。",
+        search_ph: "絞り込み（例：影、メモリ…）",
+        chip_all: "すべて", chip_fps: "滑らかさ", chip_vram: "メモリ", chip_env: "環境",
         s3_title: "3. プロファイルを試算（適用なし）", s3_help: "安全性・注意点・バックアップ保存先を確認します。",
+        btn_preset: "このPC向けおすすめ設定",
+        mode_smooth: "カクつき防止", mode_balanced: "バランス", mode_sharp: "高精細",
         lbl_profile: "プロファイル名", lbl_fps: "目標FPS", lbl_scale: "内部解像度スケール",
         lbl_shadows: "影", lbl_textures: "テクスチャ",
         opt_low_shadows: "低（滑らかさ優先）", opt_med: "中", opt_high_shadows: "高（画質優先）",
         opt_low_tex: "低（メモリ節約）", opt_high_tex: "高",
-        btn_preset: "このPC向けおすすめ設定", btn_sim: "プロファイルを試す", sim_empty: "まだ試算していません。",
+        btn_sim: "プロファイルを試す", sim_empty: "まだ試算していません。",
         raw_summary: "最新の生JSONを表示（デバッグ用）",
-        allowed: "許可", blocked: "ブロック", snapshot: "控え", final_tex: "最終テクスチャ", no_warns: "警告なし。",
+        loading: "解析中…",
+        net_err: "frametune に接続できません。サーバーが起動しているか確認してください。",
+        slow_warn: "通常より時間がかかっています。PCが混雑している可能性があります。",
+        allowed: "許可", blocked: "ブロック", snapshot: "控え", no_warns: "警告なし。",
+        before_title: "変更前（希望）", after_title: "変更後（反映）",
+        why_adjusted: "変更理由：メモリや安定性を守るため、シミュレーターが一部を調整しました。",
+        why_kept: "そのままの理由：現在の安全基準に収まっています。",
         os: "OS", mode: "モード", wsl_mode: "WSL2（シミュレーション・Windows非変更）", native_mode: "ネイティブ",
-        gpu_none: "未検出", threads: "スレッド", no_tips: "このPC向けの追加助言はありません。",
+        gpu_none: "未検出", threads: "スレッド", no_tips: "条件に合うアドバイスがありません。",
+        q_low: "低", q_medium: "中", q_high: "高",
         rule_map: {
           "vram-2gb-textures": "VRAMが2GB以下ならテクスチャを低にし、高い影を避けるとカクつきを抑えられます。",
           "wsl2-simulation": "WSL2ではGPU設定はシミュレーションです。最終確認はWindowsで行ってください。",
@@ -245,12 +339,14 @@
     };
 
     let currentLang = localStorage.getItem("frametune_lang") || "es";
+    let activeTopic = "all";
     let lastHardware = null;
     let lastRules = null;
     let lastSim = null;
 
     const t = (key) => (I18N[currentLang] && I18N[currentLang][key]) || I18N.es[key] || key;
     const raw = (obj) => { document.getElementById("raw-out").textContent = JSON.stringify(obj, null, 2); };
+    const qLabel = (q) => t("q_" + q) || q || "—";
 
     function applyLanguage(lang) {
       currentLang = I18N[lang] ? lang : "es";
@@ -259,71 +355,177 @@
       document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
       document.getElementById("lang-select").value = currentLang;
 
-      document.querySelectorAll("[data-i18n]").forEach((el) => {
-        el.textContent = t(el.dataset.i18n);
-      });
+      document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });
 
       if (lastHardware) renderHardware(lastHardware);
       if (lastRules) renderRules(lastRules);
       if (lastSim) renderSim(lastSim);
     }
 
+    async function fetchWithFeedback(url, options, button, box) {
+      const prevText = button.textContent;
+      button.disabled = true;
+      button.textContent = t("loading");
+      box.classList.remove("error");
+      box.innerHTML = `<span class="help">${t("loading")}</span>`;
+
+      const slowTimer = setTimeout(() => {
+        if (button.disabled) {
+          box.innerHTML = `<span class="help">${t("loading")}</span> <span class="warn">${t("slow_warn")}</span>`;
+        }
+      }, 2500);
+
+      try {
+        const res = await fetch(url, options);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return await res.json();
+      } catch (err) {
+        box.classList.add("error");
+        box.innerHTML = `${t("net_err")}`;
+        return null;
+      } finally {
+        clearTimeout(slowTimer);
+        button.disabled = false;
+        button.textContent = prevText;
+      }
+    }
+
     function renderHardware(data) {
+      const box = document.getElementById("pc-out");
+      box.classList.remove("error");
       const gpu = (data.gpus && data.gpus[0]) ? `${data.gpus[0].name} (${data.gpus[0].vram_mb} MB VRAM)` : t("gpu_none");
       const mode = data.is_wsl2 ? t("wsl_mode") : t("native_mode");
-      document.getElementById("pc-out").innerHTML =
+      box.innerHTML =
         `<strong>${t("os")}:</strong> ${data.os_name || "—"} · <strong>${t("mode")}:</strong> ${mode}<br>` +
         `<strong>CPU:</strong> ${data.cpu_model || "—"} (${data.cpu_cores_logical || "?"} ${t("threads")}) · <strong>RAM:</strong> ${data.ram_total_mb || "?"} MB<br>` +
         `<strong>GPU:</strong> ${gpu}`;
     }
 
     function renderRules(rules) {
-      if (!rules.length) {
-        document.getElementById("tips-out").textContent = t("no_tips");
+      const box = document.getElementById("tips-out");
+      box.classList.remove("error");
+      const query = document.getElementById("tip-search").value.trim().toLowerCase();
+      const map = (I18N[currentLang] && I18N[currentLang].rule_map) || {};
+
+      const filtered = rules.filter((r) => {
+        const topicText = (r.topic || "").toLowerCase();
+        const ruleText = (map[r.id] || r.rule || "").toLowerCase();
+        const topicOk = activeTopic === "all" || topicText.includes(activeTopic);
+        const queryOk = !query || topicText.includes(query) || ruleText.includes(query);
+        return topicOk && queryOk;
+      });
+
+      if (!filtered.length) {
+        box.textContent = t("no_tips");
         return;
       }
-      const map = (I18N[currentLang] && I18N[currentLang].rule_map) || {};
-      document.getElementById("tips-out").innerHTML = "<ul>" +
-        rules.map(r => `<li><strong>${r.topic}:</strong> ${map[r.id] || r.rule}</li>`).join("") +
+      box.innerHTML = "<ul>" +
+        filtered.map(r => `<li><strong>${r.topic}:</strong> ${map[r.id] || r.rule}</li>`).join("") +
         "</ul>";
     }
 
-    function renderSim(data) {
-      const warns = (data.warnings || []).map(w => `<li class="warn">${w}</li>`).join("");
-      const tex = data.effective_proposal?.texture_quality ?? "—";
-      document.getElementById("sim-out").innerHTML =
-        `<span class="tag">${data.allowed ? t("allowed") : t("blocked")}</span> ` +
-        `<strong>${t("snapshot")}:</strong> <code>${data.snapshot_id}</code> · <strong>${t("final_tex")}:</strong> ${tex}` +
-        (warns ? `<ul>${warns}</ul>` : `<br><span class="help">${t("no_warns")}</span>`);
+    function renderSim(sim) {
+      const box = document.getElementById("sim-out");
+      box.classList.remove("error");
+      const { requested, result } = sim;
+      const eff = result.effective_proposal || {};
+      const warns = (result.warnings || []).map(w => `<li class="warn">${w}</li>`).join("");
+
+      const diffFps = eff.target_fps !== requested.target_fps ? "diff" : "";
+      const diffScale = Number(eff.resolution_scale) !== Number(requested.resolution_scale) ? "diff" : "";
+      const diffSh = eff.shadows_quality !== requested.shadows_quality ? "diff" : "";
+      const diffTex = eff.texture_quality !== requested.texture_quality ? "diff" : "";
+      const changed = Boolean(diffFps || diffScale || diffSh || diffTex);
+
+      box.innerHTML =
+        `<span class="tag ${result.allowed ? "" : "blocked"}">${result.allowed ? t("allowed") : t("blocked")}</span> ` +
+        `<strong>${t("snapshot")}:</strong> <code>${result.snapshot_id}</code>` +
+        `<div class="compare">` +
+          `<div class="col"><h3>${t("before_title")}</h3>` +
+            `FPS: ${requested.target_fps}<br>` +
+            `${t("lbl_scale")}: ${requested.resolution_scale}<br>` +
+            `${t("lbl_shadows")}: ${qLabel(requested.shadows_quality)}<br>` +
+            `${t("lbl_textures")}: ${qLabel(requested.texture_quality)}` +
+          `</div>` +
+          `<div class="col"><h3>${t("after_title")}</h3>` +
+            `FPS: <span class="${diffFps}">${eff.target_fps ?? "—"}</span><br>` +
+            `${t("lbl_scale")}: <span class="${diffScale}">${eff.resolution_scale ?? "—"}</span><br>` +
+            `${t("lbl_shadows")}: <span class="${diffSh}">${qLabel(eff.shadows_quality)}</span><br>` +
+            `${t("lbl_textures")}: <span class="${diffTex}">${qLabel(eff.texture_quality)}</span>` +
+          `</div>` +
+        `</div>` +
+        `<div class="why">${changed ? t("why_adjusted") : t("why_kept")}</div>` +
+        (warns ? `<ul>${warns}</ul>` : `<div class="help" style="margin-top:0.4rem;">${t("no_warns")}</div>`);
+    }
+
+    function setFormValues(vals) {
+      const form = document.getElementById("sim-form");
+      form.profile_name.value = vals.profile_name;
+      form.target_fps.value = vals.target_fps;
+      form.resolution_scale.value = vals.resolution_scale;
+      form.shadows_quality.value = vals.shadows_quality;
+      form.texture_quality.value = vals.texture_quality;
     }
 
     document.getElementById("lang-select").addEventListener("change", (e) => applyLanguage(e.target.value));
 
     document.getElementById("btn-pc").addEventListener("click", async () => {
-      const data = await (await fetch("/hardware")).json();
+      const btn = document.getElementById("btn-pc");
+      const box = document.getElementById("pc-out");
+      const data = await fetchWithFeedback("/hardware", undefined, btn, box);
+      if (!data) return;
       lastHardware = data;
       raw(data);
       renderHardware(data);
     });
 
     document.getElementById("btn-tips").addEventListener("click", async () => {
-      const data = await (await fetch("/advice?query=texturas%20fps")).json();
+      const btn = document.getElementById("btn-tips");
+      const box = document.getElementById("tips-out");
+      const data = await fetchWithFeedback("/advice?query=texturas%20fps", undefined, btn, box);
+      if (!data) return;
       lastRules = data.rules || [];
       raw(data);
       renderRules(lastRules);
     });
 
-    document.getElementById("btn-preset").addEventListener("click", async () => {
-      const hw = lastHardware || await (await fetch("/hardware")).json();
-      lastHardware = hw;
-      const vram = hw.gpus && hw.gpus[0] ? hw.gpus[0].vram_mb : 0;
-      const form = document.getElementById("sim-form");
-      form.profile_name.value = vram <= 2048 ? "ahorro-2gb" : "equilibrado-1080p";
-      form.target_fps.value = 60;
-      form.resolution_scale.value = vram <= 2048 ? 0.85 : 1.0;
-      form.shadows_quality.value = vram <= 2048 ? "low" : "medium";
-      form.texture_quality.value = vram <= 2048 ? "low" : "medium";
+    document.getElementById("tip-search").addEventListener("input", () => {
+      if (lastRules) renderRules(lastRules);
     });
+
+    document.querySelectorAll("#tip-chips .chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#tip-chips .chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeTopic = chip.dataset.topic;
+        if (lastRules) renderRules(lastRules);
+      });
+    });
+
+    document.getElementById("btn-preset").addEventListener("click", async () => {
+      const btn = document.getElementById("btn-preset");
+      const box = document.getElementById("pc-out");
+      const hw = lastHardware || await fetchWithFeedback("/hardware", undefined, btn, box);
+      if (!hw) return;
+      lastHardware = hw;
+      renderHardware(hw);
+      const vram = hw.gpus && hw.gpus[0] ? hw.gpus[0].vram_mb : 0;
+      setFormValues(vram <= 2048
+        ? { profile_name: "ahorro-2gb", target_fps: 60, resolution_scale: 0.85, shadows_quality: "low", texture_quality: "low" }
+        : { profile_name: "equilibrado-1080p", target_fps: 60, resolution_scale: 1.0, shadows_quality: "medium", texture_quality: "medium" }
+      );
+    });
+
+    document.getElementById("preset-smooth").addEventListener("click", () =>
+      setFormValues({ profile_name: "sin-tirones", target_fps: 60, resolution_scale: 0.8, shadows_quality: "low", texture_quality: "low" })
+    );
+    document.getElementById("preset-balanced").addEventListener("click", () =>
+      setFormValues({ profile_name: "equilibrado", target_fps: 60, resolution_scale: 0.95, shadows_quality: "medium", texture_quality: "medium" })
+    );
+    document.getElementById("preset-sharp").addEventListener("click", () =>
+      setFormValues({ profile_name: "max-nitidez", target_fps: 60, resolution_scale: 1.0, shadows_quality: "high", texture_quality: "high" })
+    );
 
     document.getElementById("sim-form").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -335,15 +537,18 @@
         shadows_quality: fd.get("shadows_quality"),
         texture_quality: fd.get("texture_quality"),
       };
-      const res = await fetch("/dry-run", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      const data = await res.json();
-      lastSim = data;
+      const btn = document.getElementById("btn-sim");
+      const box = document.getElementById("sim-out");
+      const data = await fetchWithFeedback(
+        "/dry-run",
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) },
+        btn,
+        box
+      );
+      if (!data) return;
+      lastSim = { requested: body, result: data };
       raw(data);
-      renderSim(data);
+      renderSim(lastSim);
     });
 
     applyLanguage(currentLang);
