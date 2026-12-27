@@ -17,8 +17,8 @@ UI_PATH = Path(__file__).resolve().parent / "static" / "index.html"
 
 
 @app.get("/", include_in_schema=False)
-def root() -> RedirectResponse:
-    return RedirectResponse(url="/docs")
+def root() -> FileResponse:
+    return FileResponse(UI_PATH)
 
 
 @app.get("/ui", include_in_schema=False)
