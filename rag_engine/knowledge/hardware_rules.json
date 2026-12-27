@@ -1,26 +1,26 @@
 [
   {
     "id": "vram-2gb-textures",
-    "topic": "vram",
+    "topic": "memoria de vídeo",
     "max_vram_mb": 2048,
     "requires_wsl2": null,
-    "rule": "Con <= 2 GB de VRAM, baja texturas a 'low' y evita sombras altas para reducir tirones.",
+    "rule": "Con 2 GB de VRAM o menos, pon las texturas en baja y evita sombras altas para reducir tirones.",
     "source": "frametune-guardrails-v1"
   },
   {
     "id": "wsl2-simulation",
-    "topic": "wsl2",
+    "topic": "entorno wsl2",
     "max_vram_mb": null,
     "requires_wsl2": true,
-    "rule": "En WSL2 los ajustes de GPU/driver se simulan; valida perfiles de referencia en el host Windows.",
+    "rule": "En WSL2 los cambios de gráfica se simulan; si buscas el resultado final, compruébalo en Windows.",
     "source": "wsl2-observability-note"
   },
   {
     "id": "fps-60-scaling",
-    "topic": "performance",
+    "topic": "fluidez",
     "max_vram_mb": 4096,
     "requires_wsl2": null,
-    "rule": "Para sostener 60 FPS en GPUs de gama entrada, prioriza resolution_scale <= 0.85 antes que recortar todo.",
+    "rule": "Para aguantar 60 FPS en gráficas básicas, baja primero la escala de resolución a 0.85 o menos antes de recortar todo.",
     "source": "frametune-profiles-v1"
   }
 ]
