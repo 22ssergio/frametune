@@ -1,51 +1,42 @@
 # frametune
 
-Hardware-aware PC gaming optimization platform with modular architecture,
-Pydantic contracts, RAG guidance, dry-run validation, and snapshot records.
+Herramienta en Python para revisar tu PC, ver consejos y probar ajustes de juegos **sin cambiar nada en el sistema**.
 
-## Alcance real (importante)
+## Qué hace (y qué no)
+- Lee datos básicos del equipo (`/proc`) y, si hay GPU NVIDIA con `nvidia-smi`, su VRAM (con timeout de 3 s en `agent/hardware.py`).
+- Recupera guías de `rag_engine/knowledge/hardware_rules.json` y simula propuestas en modo prueba (*dry-run*), guardando un registro JSON en `snapshots/` (ignorado por Git).
+- **No modifica** Windows, drivers, registro ni archivos de juegos. Los `rollback_steps` y las estimaciones de FPS/VRAM son orientativos.
 
-`frametune` **no modifica archivos del sistema, drivers, registro ni configuración de juegos**.
-Todo lo que hace es:
+## Qué necesitas antes
+- **Git** y **Python 3.11+** en **WSL2 o Linux** (o entorno equivalente).
+- Acceso a internet para clonar el repositorio e instalar dependencias.
+- Opcional: drivers NVIDIA con `nvidia-smi` expuesto al entorno (en AMD, Intel, Mac o sin ese comando se marca como no detectada o sin VRAM conocida).
 
-- Leer datos del equipo (`/proc`, `nvidia-smi`) y devolver un snap de hardware.
-- Recuperar consejos de `rag_engine/knowledge/hardware_rules.json`.
-- Evaluar una propuesta en modo **dry-run** (`/dry-run`): ajusta o bloquea valores
-  según guardrails y guarda un **registro JSON** en `snapshots/` (ignorado por git).
-  Los `rollback_steps` son instrucciones orientativas; todavía no existe un
-  mecanismo automático de restauración, porque ningún ajuste se aplica al equipo.
+## Paso a paso para instalar y usar
 
-Las cifras de VRAM y de FPS de la sección 4 de la interfaz son una **heurística
-orientativa de demostración**, no una medición real de consumo ni de rendimiento.
+1. Clona el repositorio y entra en la carpeta:
+   `git clone https://github.com/22ssergio/frametune.git`
+   `cd frametune`
 
-## Arranque
+2. Crea y activa el entorno virtual:
+   `python3 -m venv .venv`
+   `source .venv/bin/activate`
 
-Requiere Python 3.11+ en WSL2/Linux (o un entorno equivalente):
+3. Instala las dependencias necesarias (asegúrate de tener `pip` actualizado si hace falta):
+   `python -m pip install --upgrade pip`
+   `pip install -r requirements.txt`
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python -m uvicorn api.main:app --port 8000
-```
+4. Comprueba que los tests pasan:
+   `pytest -v`
 
-Ese comando se ejecuta **desde la raíz del repositorio** y deja la web en
-`http://127.0.0.1:8000/` (y Swagger en `http://127.0.0.1:8000/docs`).
-Durante el desarrollo puedes añadir `--reload` para recargar cambios automáticamente.
+5. Arranca el servidor local:
+   `python -m uvicorn api.main:app --port 8000`
+   (Durante el desarrollo puedes añadir `--reload`.)
 
-```bash
-pytest -v
-```
+6. Abre en el navegador:
+   - Interfaz web: `http://localhost:8000/`
+   - Documentación Swagger: `http://localhost:8000/docs`
 
-## Detección de GPU en WSL2 / Linux
-
-La detección de gráfica se apoya exclusivamente en `nvidia-smi`
-(`agent/hardware.py`), con un timeout de 3 s:
-
-- Solo ve GPUs **NVIDIA** con el driver expuesto al entorno (típicamente WSL2 con
-  soporte CUDA/NVIDIA instalado). AMD, Intel y Apple se reportan como
-  «No detectada»; tampoco se detecta VRAM si `nvidia-smi` no informa `memory.total`.
-- Cuando no hay VRAM conocida, la interfaz lo indica explícitamente: **no asume
-  un límite de 2048 MB** y marca la estimación como orientativa.
-- Los avisos de WSL2 recuerdan que los ajustes gráficos se simulan y que el
-  resultado final debe comprobarse en Windows.
+## Consejos rápidos
+- Para abrirlo desde otro equipo de tu red local, añade `--host 0.0.0.0` al comando de `uvicorn`.
+- En Python 3.14, `pytest -v` puede mostrar un `StarletteDeprecationWarning` relacionado con `httpx`; no bloquea la ejecución ni el uso del proyecto.
