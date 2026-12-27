@@ -1,7 +1,9 @@
 from dataclasses import asdict
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI
+from fastapi.responses import FileResponse, RedirectResponse
 
 from agent.dry_run import run_dry_run
 from agent.hardware import collect_hardware_snapshot
@@ -11,11 +13,17 @@ from schemas.hardware import HardwareSnapshot
 from schemas.tuning import DryRunResult, TuningProposal
 
 app = FastAPI(title="frametune", version="0.1.0")
+UI_PATH = Path(__file__).resolve().parent / "static" / "index.html"
 
 
-@app.get("/")
-def root() -> dict[str, str]:
-    return {"service": "frametune", "docs": "/docs", "health": "/health"}
+@app.get("/", include_in_schema=False)
+def root() -> RedirectResponse:
+    return RedirectResponse(url="/docs")
+
+
+@app.get("/ui", include_in_schema=False)
+def ui() -> FileResponse:
+    return FileResponse(UI_PATH)
 
 
 @app.get("/health")
