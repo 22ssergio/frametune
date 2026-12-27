@@ -34,11 +34,16 @@ def retrieve_rules(
     matches: list[RuleMatch] = []
 
     for item in rules:
-        score = 0
         max_vram = item.get("max_vram_mb")
         req_wsl2 = item.get("requires_wsl2")
 
-        if max_vram is not None and vram_mb is not None and vram_mb <= max_vram:
+        # Una regla limitada a VRAM baja no es aplicable cuando la GPU conocida
+        # supera ese umbral: evitar que aparezca por coincidencia de texto.
+        if max_vram is not None and vram_mb is not None and vram_mb > max_vram:
+            continue
+
+        score = 0
+        if max_vram is not None and vram_mb is not None:
             score += 3
         if req_wsl2 is True and is_wsl2:
             score += 3

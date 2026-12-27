@@ -2,7 +2,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Query
 from fastapi.responses import FileResponse, RedirectResponse
 
 from agent.dry_run import run_dry_run
@@ -37,7 +37,7 @@ def get_hardware() -> HardwareSnapshot:
 
 
 @app.get("/advice")
-def get_advice(query: str = "", limit: int = 3) -> dict[str, Any]:
+def get_advice(query: str = "", limit: int = Query(3, ge=1, le=20)) -> dict[str, Any]:
     snapshot = collect_hardware_snapshot()
     vram_mb = snapshot.gpus[0].vram_mb if snapshot.gpus else None
     matches = retrieve_rules(
